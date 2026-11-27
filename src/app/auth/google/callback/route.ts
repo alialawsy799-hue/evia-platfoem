@@ -13,6 +13,9 @@ import { safeInternalPath } from "@/lib/auth/identity";
 import { attachAuthCookie } from "@/lib/auth/session";
 import { upsertStudentFromAuth } from "@/lib/auth/upsert-student";
 
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
 function clearOauthCookies(response: NextResponse, secure: boolean) {
   const options = { ...oauthCookieOptions(secure), maxAge: 0 };
   response.cookies.set(OAUTH_STATE_COOKIE, "", options);

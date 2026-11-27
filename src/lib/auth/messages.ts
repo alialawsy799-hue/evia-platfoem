@@ -1,6 +1,6 @@
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   google_not_configured:
-    "تسجيل الدخول عبر Google غير مُفعّل بعد. أضف GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET في ملف .env ثم أعد تشغيل المشروع.",
+    "تسجيل الدخول عبر Google غير مُفعّل على الخادم بعد. تواصل مع الإدارة لإكمال إعداد حساب Google.",
   google_denied: "تم إلغاء تسجيل الدخول عبر Google.",
   google_failed: "تعذر إكمال الدخول عبر Google. حاول مرة أخرى.",
   missing_email: "حساب Google لا يحتوي على بريد إلكتروني صالح.",

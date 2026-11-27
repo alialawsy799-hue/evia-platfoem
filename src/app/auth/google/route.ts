@@ -11,6 +11,9 @@ import {
 } from "@/lib/auth/google";
 import { safeInternalPath } from "@/lib/auth/identity";
 
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const next = safeInternalPath(url.searchParams.get("next"));

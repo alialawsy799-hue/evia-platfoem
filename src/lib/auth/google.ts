@@ -15,8 +15,12 @@ export type GoogleUserInfo = {
   picture?: string;
 };
 
+function env(name: string) {
+  return (process.env[name] ?? "").trim();
+}
+
 export function isGoogleAuthConfigured() {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  return Boolean(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET"));
 }
 
 export function randomUrlSafe(bytes = 32) {
@@ -39,7 +43,7 @@ export function googleAuthorizationUrl(input: {
   challenge: string;
 }) {
   const params = new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID ?? "",
+    client_id: env("GOOGLE_CLIENT_ID"),
     redirect_uri: googleRedirectUri(input.origin),
     response_type: "code",
     scope: "openid email profile",
@@ -78,8 +82,8 @@ export async function exchangeGoogleCode(input: {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      client_id: process.env.GOOGLE_CLIENT_ID ?? "",
-      client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+      client_id: env("GOOGLE_CLIENT_ID"),
+      client_secret: env("GOOGLE_CLIENT_SECRET"),
       code: input.code,
       grant_type: "authorization_code",
       redirect_uri: googleRedirectUri(input.origin),
