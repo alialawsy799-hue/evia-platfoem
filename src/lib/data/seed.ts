@@ -89,7 +89,7 @@ export const SEED_INSTRUCTORS: Instructor[] = [
     id: "ins-ahmed-karim",
     name: "الأستاذ أحمد كريم",
     title: "مدرّب إعلانات ميتا بزنس",
-    avatarUrl: "",
+    avatarUrl: "/uploads/instructors/ahmed-karim.jpg",
     bio: "مدرب متخصص في إعلانات ميتا بزنس، يبسّط بناء الحملات على فيسبوك وإنستغرام من تحديد الجمهور والميزانية حتى قراءة النتائج وتحسين الأداء. يعتمد أسلوباً عملياً واضحاً ليخرج الطالب قادراً على إطلاق حملات ترويج قابلة للقياس.",
     yearsExperience: 5,
     specialties: ["إعلانات ميتا", "ميتا بزنس", "الترويج"],

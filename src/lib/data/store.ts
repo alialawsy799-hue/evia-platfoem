@@ -32,11 +32,14 @@ function mergeMissingFromSeed(store: CatalogState): CatalogState {
 
   const instructors = store.instructors.filter((item) => !removedInstructors.has(item.id));
   for (const instructor of seed.instructors) {
-    if (
-      !removedInstructors.has(instructor.id) &&
-      !instructors.some((item) => item.id === instructor.id)
-    ) {
+    if (removedInstructors.has(instructor.id)) continue;
+    const index = instructors.findIndex((item) => item.id === instructor.id);
+    if (index === -1) {
       instructors.push(instructor);
+      continue;
+    }
+    if (!instructors[index].avatarUrl && instructor.avatarUrl) {
+      instructors[index] = { ...instructors[index], avatarUrl: instructor.avatarUrl };
     }
   }
   const isLiveCourse = (course: Course) =>

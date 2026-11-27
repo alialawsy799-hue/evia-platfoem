@@ -1,10 +1,6 @@
-import Link from "next/link";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { InstructorAvatar } from "@/components/instructor/instructor-avatar";
-import { Badge } from "@/components/ui/badge";
+import { InstructorCard } from "@/components/instructor/instructor-card";
 import { getInstructors, getPublishedCourses } from "@/lib/data/store";
-import { getLessonCount } from "@/lib/types";
-import { formatNumber } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -27,56 +23,15 @@ export default async function InstructorsPage() {
             لا يوجد مدرسون حالياً. ستتم إضافتهم قريباً من لوحة التحكم.
           </p>
         ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {instructors.map((instructor) => {
-            const taught = courses.filter((course) => course.instructorId === instructor.id);
-            return (
-              <article
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {instructors.map((instructor) => (
+              <InstructorCard
                 key={instructor.id}
-                className="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40"
-              >
-                <div className="flex items-center gap-4">
-                  <InstructorAvatar
-                    name={instructor.name}
-                    src={instructor.avatarUrl}
-                    size={72}
-                    className="size-[72px] ring-2 ring-primary/30"
-                  />
-                  <div>
-                    <h2 className="text-lg font-bold">{instructor.name}</h2>
-                    <p className="text-sm text-primary">{instructor.title}</p>
-                  </div>
-                </div>
-                <p className="mt-4 text-sm leading-6 text-muted-foreground">{instructor.bio}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {instructor.specialties.map((item) => (
-                    <Badge key={item} variant="outline">
-                      {item}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="mt-5 grid grid-cols-2 gap-3 text-center">
-                  <div className="rounded-xl bg-muted/60 p-3">
-                    <p className="text-xl font-black">{formatNumber(instructor.yearsExperience)}+</p>
-                    <p className="text-xs text-muted-foreground">سنوات خبرة</p>
-                  </div>
-                  <div className="rounded-xl bg-muted/60 p-3">
-                    <p className="text-xl font-black">{formatNumber(taught.length)}</p>
-                    <p className="text-xs text-muted-foreground">عدد الكورسات</p>
-                  </div>
-                </div>
-                {taught[0] ? (
-                  <Link
-                    href={`/courses/${taught[0].id}`}
-                    className="mt-4 block text-sm text-primary"
-                  >
-                    أحدث كورس: {taught[0].title} · {formatNumber(getLessonCount(taught[0]))} درس
-                  </Link>
-                ) : null}
-              </article>
-            );
-          })}
-        </div>
+                instructor={instructor}
+                courses={courses.filter((course) => course.instructorId === instructor.id)}
+              />
+            ))}
+          </div>
         )}
       </main>
       <SiteFooter />
