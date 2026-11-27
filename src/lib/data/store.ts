@@ -38,7 +38,7 @@ function mergeMissingFromSeed(store: CatalogState): CatalogState {
       instructors.push(instructor);
       continue;
     }
-    if (!instructors[index].avatarUrl && instructor.avatarUrl) {
+    if (instructor.avatarUrl) {
       instructors[index] = { ...instructors[index], avatarUrl: instructor.avatarUrl };
     }
   }
