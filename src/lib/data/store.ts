@@ -21,6 +21,24 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+function mergeLoginAccounts<T extends { email: string; password?: string }>(
+  current: T[],
+  seeded: T[],
+) {
+  const accounts = [...current];
+  for (const account of seeded) {
+    const index = accounts.findIndex(
+      (item) => item.email.trim().toLowerCase() === account.email.trim().toLowerCase(),
+    );
+    if (index === -1) {
+      accounts.push(account);
+    } else if (account.password) {
+      accounts[index] = { ...accounts[index], password: account.password };
+    }
+  }
+  return accounts;
+}
+
 function mergeMissingFromSeed(store: CatalogState): CatalogState {
   const seed = createSeedState();
   const removedCourseIds = store.removedCourseIds ?? [];
@@ -38,9 +56,13 @@ function mergeMissingFromSeed(store: CatalogState): CatalogState {
       instructors.push(instructor);
       continue;
     }
-    if (instructor.avatarUrl) {
-      instructors[index] = { ...instructors[index], avatarUrl: instructor.avatarUrl };
-    }
+    instructors[index] = {
+      ...instructors[index],
+      avatarUrl: instructor.avatarUrl || instructors[index].avatarUrl,
+      name: instructor.name,
+      title: instructor.title,
+      yearsExperience: instructor.yearsExperience,
+    };
   }
   const isLiveCourse = (course: Course) =>
     course.id === "frontend-mastery" ||
@@ -72,10 +94,13 @@ function mergeMissingFromSeed(store: CatalogState): CatalogState {
     courses,
     payouts: (store.payouts ?? []).filter((item) => !removedInstructors.has(item.instructorId)),
     discountCodes: store.discountCodes ?? [],
-    instructorAccounts: (store.instructorAccounts ?? []).filter(
-      (item) => !removedInstructors.has(item.instructorId),
+    instructorAccounts: mergeLoginAccounts(
+      (store.instructorAccounts ?? []).filter(
+        (item) => !removedInstructors.has(item.instructorId),
+      ),
+      seed.instructorAccounts ?? [],
     ),
-    studentAccounts: store.studentAccounts ?? [],
+    studentAccounts: mergeLoginAccounts(store.studentAccounts ?? [], seed.studentAccounts ?? []),
     authSessions: store.authSessions ?? [],
     monthlyReceipts: (store.monthlyReceipts ?? []).filter(
       (item) => !removedInstructors.has(item.instructorId),

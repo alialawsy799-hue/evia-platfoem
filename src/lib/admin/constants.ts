@@ -5,5 +5,5 @@ export function adminEmail() {
 }
 
 export function adminPassword() {
-  return process.env.EVIA_ADMIN_PASSWORD || "EviaAdmin2026";
+  return process.env.EVIA_ADMIN_PASSWORD || "EviaCtrl#8194";
 }

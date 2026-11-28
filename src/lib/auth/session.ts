@@ -14,7 +14,7 @@ type VerifiedSession = Profile & { sid: string };
 function secret() {
   const value = process.env.EVIA_AUTH_SECRET;
   if (value && value !== "change-me-in-production") return value;
-  return "evia-dev-auth-secret";
+  return "evia-auth-hmac-k7m2p9q4";
 }
 
 export function authCookieOptions(secure: boolean) {

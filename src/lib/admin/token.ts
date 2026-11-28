@@ -8,7 +8,7 @@ function secret() {
   if (value && value !== "change-me-in-production" && value !== "evia-admin-gate") {
     return value;
   }
-  return "evia-dev-admin-secret";
+  return "evia-admin-hmac-r3n8w1x6";
 }
 
 export function signAdminToken() {

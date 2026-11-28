@@ -34,8 +34,8 @@ export const DEMO_PROFILES: Profile[] = [
 ];
 
 export const DEMO_PASSWORDS: Record<string, string> = {
-  "ahmed@evia.com": "123456",
-  "eyad@evia.com": "123456",
+  "ahmed@evia.com": "EviaLearn#3371",
+  "baraaaabd@evia.com": "EviaBaraa#6628",
 };
 
 export const REMOVED_SEED_INSTRUCTOR_IDS = [
@@ -87,11 +87,11 @@ export const SEED_INSTRUCTORS: Instructor[] = [
   },
   {
     id: "ins-ahmed-karim",
-    name: "الأستاذ أحمد كريم",
-    title: "مدرّب إعلانات ميتا بزنس",
+    name: "أ. أحمد كريم",
+    title: "مدرب التسويق الإلكتروني (Meta)",
     avatarUrl: "/uploads/instructors/ahmed-karim.jpg",
     bio: "مدرب متخصص في إعلانات ميتا بزنس، يبسّط بناء الحملات على فيسبوك وإنستغرام من تحديد الجمهور والميزانية حتى قراءة النتائج وتحسين الأداء. يعتمد أسلوباً عملياً واضحاً ليخرج الطالب قادراً على إطلاق حملات ترويج قابلة للقياس.",
-    yearsExperience: 5,
+    yearsExperience: 3,
     specialties: ["إعلانات ميتا", "ميتا بزنس", "الترويج"],
     balance: 0,
     pendingBalance: 0,
@@ -279,8 +279,24 @@ export function createSeedState(): CatalogState {
     payouts: [],
     profiles: DEMO_PROFILES,
     discountCodes: [],
-    instructorAccounts: [],
-    studentAccounts: [],
+    instructorAccounts: [
+      {
+        id: "ins-acc-baraa",
+        instructorId: "ins-baraa",
+        email: "baraaaabd@evia.com",
+        password:
+          "scrypt:6e21302250616aa3ef997860673db922:504f1e9bd7d05a8d3285997bc489b310723b052c0485cd8d97972a39b654d9b571febad6447058df2fe4e2376178d0f52e953f36bbd0a446bfcf22d23290c7aa",
+        createdAt: "2026-09-11T23:20:59.830Z",
+      },
+    ],
+    studentAccounts: [
+      {
+        email: "ahmed@evia.com",
+        password:
+          "scrypt:a4d4a5f03c668ce09a1ae591b6e7422c:3f34c573a4170a8b5e6153614f888eed4133d29bff78c4e4fe758011b455856f03245d205c72f61f30acd4cfd2592da876bb09c2eff3d7b23763411cff585f18",
+        createdAt: "2026-01-12T10:00:00.000Z",
+      },
+    ],
     authSessions: [],
     monthlyReceipts: [],
   };
