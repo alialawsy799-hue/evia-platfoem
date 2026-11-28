@@ -3,6 +3,11 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import { unstable_noStore as noStore } from "next/cache";
+import {
+  isCatalogBlobConfigured,
+  readCatalogBlob,
+  writeCatalogBlob,
+} from "@/lib/data/catalog-blob";
 import { catalogStoreKey, remoteCatalogOrigin } from "@/lib/data/catalog-secret";
 import { createSeedState, REMOVED_SEED_INSTRUCTOR_IDS } from "@/lib/data/seed";
 import type { CatalogState, Course, Instructor } from "@/lib/types";
@@ -134,6 +139,11 @@ async function persist(state: CatalogState) {
   const dest = storePath();
   await fs.mkdir(path.dirname(dest), { recursive: true });
   await fs.writeFile(dest, JSON.stringify(snapshot, null, 2), "utf8");
+  try {
+    await writeCatalogBlob(snapshot);
+  } catch {
+    if (isCatalogBlobConfigured() && isServerless()) throw new Error("تعذر حفظ بيانات المنصة");
+  }
   return snapshot;
 }
 
@@ -173,11 +183,27 @@ async function pushRemoteCatalog(state: CatalogState) {
 
 export async function readStore(options: StoreReadOptions = {}): Promise<CatalogState> {
   noStore();
+  try {
+    const fromBlob = await readCatalogBlob();
+    if (fromBlob) {
+      const merged = clone(mergeMissingFromSeed(fromBlob));
+      cacheSet(merged);
+      return merged;
+    }
+  } catch {
+    /* fall through */
+  }
+
   if (!options.localOnly) {
     try {
       const remote = await readRemoteCatalog();
       if (remote) {
         cacheSet(remote);
+        try {
+          await writeCatalogBlob(remote);
+        } catch {
+          /* blob may not be ready yet */
+        }
         return remote;
       }
     } catch {
