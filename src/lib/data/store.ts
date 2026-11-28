@@ -3,8 +3,14 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import { unstable_noStore as noStore } from "next/cache";
+import { catalogStoreKey, remoteCatalogOrigin } from "@/lib/data/catalog-secret";
 import { createSeedState, REMOVED_SEED_INSTRUCTOR_IDS } from "@/lib/data/seed";
 import type { CatalogState, Course, Instructor } from "@/lib/types";
+
+type StoreReadOptions = { localOnly?: boolean };
+type StoreWriteOptions = { localOnly?: boolean };
+
+const memory = globalThis as typeof globalThis & { __eviaCatalog?: CatalogState };
 
 function isServerless() {
   return Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
@@ -42,18 +48,21 @@ function mergeLoginAccounts<T extends { email: string; password?: string }>(
 function mergeMissingFromSeed(store: CatalogState): CatalogState {
   const seed = createSeedState();
   const removedCourseIds = store.removedCourseIds ?? [];
+  const adminRemovedInstructorIds = store.removedInstructorIds ?? [];
   const removedInstructorIds = [
-    ...new Set([...(store.removedInstructorIds ?? []), ...REMOVED_SEED_INSTRUCTOR_IDS]),
+    ...new Set([...adminRemovedInstructorIds, ...REMOVED_SEED_INSTRUCTOR_IDS]),
   ];
   const removedCourses = new Set(removedCourseIds);
   const removedInstructors = new Set(removedInstructorIds);
+  const liveCatalog =
+    Boolean(store.catalogBootstrapped) || adminRemovedInstructorIds.length > 0;
 
   const instructors = store.instructors.filter((item) => !removedInstructors.has(item.id));
   for (const instructor of seed.instructors) {
     if (removedInstructors.has(instructor.id)) continue;
     const index = instructors.findIndex((item) => item.id === instructor.id);
     if (index === -1) {
-      instructors.push(instructor);
+      if (!liveCatalog) instructors.push(instructor);
       continue;
     }
     instructors[index] = {
@@ -98,7 +107,7 @@ function mergeMissingFromSeed(store: CatalogState): CatalogState {
       (store.instructorAccounts ?? []).filter(
         (item) => !removedInstructors.has(item.instructorId),
       ),
-      seed.instructorAccounts ?? [],
+      liveCatalog ? [] : seed.instructorAccounts ?? [],
     ),
     studentAccounts: mergeLoginAccounts(store.studentAccounts ?? [], seed.studentAccounts ?? []),
     authSessions: store.authSessions ?? [],
@@ -107,18 +116,24 @@ function mergeMissingFromSeed(store: CatalogState): CatalogState {
     ),
     removedCourseIds,
     removedInstructorIds,
+    catalogBootstrapped: liveCatalog || store.catalogBootstrapped,
   };
 }
 
+function cacheGet() {
+  return memory.__eviaCatalog ? clone(memory.__eviaCatalog) : null;
+}
+
+function cacheSet(state: CatalogState) {
+  memory.__eviaCatalog = clone(state);
+}
+
 async function persist(state: CatalogState) {
-  const snapshot = clone(state);
-  try {
-    const dest = storePath();
-    await fs.mkdir(path.dirname(dest), { recursive: true });
-    await fs.writeFile(dest, JSON.stringify(snapshot, null, 2), "utf8");
-  } catch {
-    // Serverless filesystems are read-only except /tmp; still return the snapshot.
-  }
+  const snapshot = clone({ ...state, catalogBootstrapped: true });
+  cacheSet(snapshot);
+  const dest = storePath();
+  await fs.mkdir(path.dirname(dest), { recursive: true });
+  await fs.writeFile(dest, JSON.stringify(snapshot, null, 2), "utf8");
   return snapshot;
 }
 
@@ -131,26 +146,76 @@ function seededState() {
   return clone(mergeMissingFromSeed(createSeedState()));
 }
 
-export async function readStore(): Promise<CatalogState> {
+async function readRemoteCatalog() {
+  const origin = remoteCatalogOrigin();
+  if (!origin) return null;
+  const response = await fetch(`${origin}/api/internal/catalog`, {
+    cache: "no-store",
+    headers: { "x-evia-store-key": catalogStoreKey() },
+  });
+  if (!response.ok) return null;
+  return clone(mergeMissingFromSeed((await response.json()) as CatalogState));
+}
+
+async function pushRemoteCatalog(state: CatalogState) {
+  const origin = remoteCatalogOrigin();
+  if (!origin) return;
+  await fetch(`${origin}/api/internal/catalog`, {
+    method: "PUT",
+    cache: "no-store",
+    headers: {
+      "content-type": "application/json",
+      "x-evia-store-key": catalogStoreKey(),
+    },
+    body: JSON.stringify(state),
+  });
+}
+
+export async function readStore(options: StoreReadOptions = {}): Promise<CatalogState> {
   noStore();
-  const candidates = [
-    storePath(),
-    path.join(process.cwd(), "data", "catalog-store.json"),
-  ];
+  if (!options.localOnly) {
+    try {
+      const remote = await readRemoteCatalog();
+      if (remote) {
+        cacheSet(remote);
+        return remote;
+      }
+    } catch {
+      /* use local catalog */
+    }
+  }
+
+  const cached = cacheGet();
+  if (cached) return clone(mergeMissingFromSeed(cached));
+
+  const candidates = [storePath(), path.join(process.cwd(), "data", "catalog-store.json")];
   for (const candidate of [...new Set(candidates)]) {
     try {
-      return await readStoreFile(candidate);
+      const loaded = await readStoreFile(candidate);
+      cacheSet(loaded);
+      return loaded;
     } catch {
       /* try next location */
     }
   }
   const fallback = seededState();
-  void persist(fallback);
+  try {
+    await persist(fallback);
+  } catch {
+    cacheSet(fallback);
+  }
   return fallback;
 }
 
-export async function writeStore(next: CatalogState) {
-  await persist(next);
+export async function writeStore(next: CatalogState, options: StoreWriteOptions = {}) {
+  const snapshot = await persist(next);
+  if (!options.localOnly) {
+    try {
+      await pushRemoteCatalog(snapshot);
+    } catch {
+      /* replica sync is best-effort */
+    }
+  }
 }
 
 export async function getPublishedCourses(): Promise<Course[]> {

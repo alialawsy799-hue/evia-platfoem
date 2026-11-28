@@ -187,6 +187,7 @@ export type CatalogState = {
   monthlyReceipts?: MonthlyReceipt[];
   removedCourseIds?: string[];
   removedInstructorIds?: string[];
+  catalogBootstrapped?: boolean;
 };
 
 export function isComingSoon(course: Pick<Course, "comingSoon">) {
