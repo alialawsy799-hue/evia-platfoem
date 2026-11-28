@@ -1,8 +1,10 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import { put } from "@vercel/blob";
 
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
+  "image/jpg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
   "image/gif": "gif",
@@ -32,12 +34,16 @@ function sniffExtension(bytes: Uint8Array) {
   return null;
 }
 
+function blobConfigured() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+}
+
 export async function saveUploadedImage(file: File, folder: string) {
   if (!file.size) return null;
   if (!ALLOWED_FOLDERS.has(folder)) throw new Error("مجلد الرفع غير صالح");
 
-  const declared = ALLOWED_TYPES[file.type];
-  if (!declared) {
+  const declared = ALLOWED_TYPES[file.type] ?? (file.type === "" ? null : undefined);
+  if (declared === undefined) {
     throw new Error("صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP.");
   }
   if (file.size > MAX_BYTES) {
@@ -47,19 +53,25 @@ export async function saveUploadedImage(file: File, folder: string) {
   const buffer = Buffer.from(await file.arrayBuffer());
   const sniffed = sniffExtension(buffer);
   if (!sniffed) throw new Error("ملف الصورة تالف أو غير مدعوم.");
-  if (sniffed !== declared && !(declared === "jpg" && sniffed === "jpg")) {
+  if (declared && sniffed !== declared) {
     throw new Error("نوع الملف لا يطابق امتداده.");
   }
 
-  const root =
-    process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
-      ? path.join("/tmp", "uploads")
-      : path.join(process.cwd(), "public", "uploads");
+  const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${sniffed}`;
+  const contentType = sniffed === "jpg" ? "image/jpeg" : `image/${sniffed}`;
+
+  if (blobConfigured()) {
+    const uploaded = await put(`uploads/${folder}/${filename}`, buffer, {
+      access: "public",
+      addRandomSuffix: true,
+      contentType,
+    });
+    return uploaded.url;
+  }
+
+  const root = path.join(process.cwd(), "public", "uploads");
   const dir = path.join(root, folder);
   await mkdir(dir, { recursive: true });
-
-  const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${sniffed}`;
   await writeFile(path.join(dir, filename), buffer);
-
   return `/uploads/${folder}/${filename}`;
 }

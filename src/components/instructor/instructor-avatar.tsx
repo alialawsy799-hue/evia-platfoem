@@ -20,12 +20,14 @@ export function InstructorAvatar({
   className?: string;
 }) {
   if (src) {
+    const remote = src.startsWith("http://") || src.startsWith("https://");
     return (
       <Image
         src={src}
         alt={name}
         width={size}
         height={size}
+        unoptimized={remote}
         className={cn("rounded-full object-cover", className)}
       />
     );

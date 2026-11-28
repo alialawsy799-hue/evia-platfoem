@@ -63,6 +63,7 @@ export function InstructorCard({
             src={instructor.avatarUrl}
             alt=""
             fill
+            unoptimized={instructor.avatarUrl.startsWith("http")}
             className="object-contain object-[center_18%]"
             sizes="(max-width: 640px) 100vw, 33vw"
             style={{
