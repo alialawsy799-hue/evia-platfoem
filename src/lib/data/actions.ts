@@ -118,6 +118,45 @@ export async function createInstructor(formData: FormData) {
   revalidatePath("/admin/finance");
 }
 
+export async function updateInstructor(formData: FormData) {
+  await requireAdmin();
+  const instructorId = String(formData.get("instructorId") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  if (!instructorId) throw new Error("المدرس غير موجود");
+  if (!name) throw new Error("اسم المدرس مطلوب");
+
+  const store = await readStore();
+  const index = store.instructors.findIndex((item) => item.id === instructorId);
+  if (index === -1) throw new Error("المدرس غير موجود");
+
+  const specialties = String(formData.get("specialties") ?? "")
+    .split(/[,،]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  const avatarFile = formData.get("avatar");
+  const uploadedAvatar =
+    avatarFile instanceof File && avatarFile.size > 0
+      ? await saveUploadedImage(avatarFile, "instructors")
+      : null;
+
+  store.instructors[index] = {
+    ...store.instructors[index],
+    name,
+    title: String(formData.get("title") ?? "").trim() || store.instructors[index].title || "مدرّب",
+    bio: String(formData.get("bio") ?? "").trim() || store.instructors[index].bio,
+    yearsExperience: Number(formData.get("yearsExperience")) || store.instructors[index].yearsExperience,
+    specialties: specialties.length ? specialties : store.instructors[index].specialties,
+    avatarUrl: uploadedAvatar || store.instructors[index].avatarUrl,
+  };
+
+  await writeStore(store);
+  revalidatePublic();
+  revalidatePath("/admin/instructors");
+  revalidatePath("/admin/finance");
+  revalidatePath("/instructors");
+}
+
 export async function createCourse(formData: FormData) {
   await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();

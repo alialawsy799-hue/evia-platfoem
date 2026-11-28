@@ -11,16 +11,19 @@ export function ImageFileField({
   label,
   hint = "اختر صورة من الحاسوب، وليس رابطاً",
   previewClassName,
+  currentSrc,
 }: {
   id?: string;
   name: string;
   label: string;
   hint?: string;
   previewClassName?: string;
+  currentSrc?: string;
 }) {
   const inputId = id ?? name;
   const [preview, setPreview] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
+  const shown = preview || currentSrc || null;
 
   return (
     <div className="grid gap-2">
@@ -32,9 +35,9 @@ export function ImageFileField({
             previewClassName,
           )}
         >
-          {preview ? (
+          {shown ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="" className="size-full object-cover" />
+            <img src={shown} alt="" className="size-full object-cover" />
           ) : (
             <ImageUp className="size-5 text-primary" />
           )}

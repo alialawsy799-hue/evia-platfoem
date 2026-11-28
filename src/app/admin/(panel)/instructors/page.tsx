@@ -1,5 +1,6 @@
 import { CreateInstructorDialog } from "@/components/admin/create-instructor-dialog";
 import { DeleteInstructorButton } from "@/components/admin/delete-instructor-button";
+import { EditInstructorDialog } from "@/components/admin/edit-instructor-dialog";
 import { unstable_noStore as noStore } from "next/cache";
 import { InstructorAvatar } from "@/components/instructor/instructor-avatar";
 import { readStore } from "@/lib/data/store";
@@ -57,11 +58,14 @@ export default async function AdminInstructorsPage() {
                 <Stat label="كورسات" value={formatNumber(taught.length)} />
                 <Stat label="معلّق" value={formatPrice(instructor.pendingBalance)} />
               </div>
-              <DeleteInstructorButton
-                instructorId={instructor.id}
-                name={instructor.name}
-                className="mt-4 w-full"
-              />
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                <EditInstructorDialog instructor={instructor} />
+                <DeleteInstructorButton
+                  instructorId={instructor.id}
+                  name={instructor.name}
+                  className="w-full"
+                />
+              </div>
             </article>
           );
         })}

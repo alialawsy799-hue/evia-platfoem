@@ -70,6 +70,7 @@ function mergeMissingFromSeed(store: CatalogState): CatalogState {
       if (!liveCatalog) instructors.push(instructor);
       continue;
     }
+    if (liveCatalog) continue;
     instructors[index] = {
       ...instructors[index],
       avatarUrl: instructor.avatarUrl || instructors[index].avatarUrl,
