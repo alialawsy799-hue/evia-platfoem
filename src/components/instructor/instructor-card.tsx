@@ -53,7 +53,7 @@ export function InstructorCard({
           src={art || CARD_THEME}
           alt=""
           fill
-          className="object-cover"
+          className="object-cover object-[center_12%]"
           sizes="(max-width: 640px) 100vw, 33vw"
           priority={Boolean(art)}
         />
@@ -84,6 +84,8 @@ export function InstructorCard({
           </div>
         ) : null}
 
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[48%] bg-gradient-to-t from-white from-[18%] via-white/95 via-[52%] to-transparent" />
+
         <div dir="ltr" className="relative z-10 flex items-center justify-between px-6 pt-6">
           <EviaLogo size="sm" className="p-0" />
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6e3f8f] px-2.5 py-1 text-[12px] font-semibold text-white shadow-[0_6px_16px_rgba(110,63,143,0.28)]">
@@ -95,11 +97,11 @@ export function InstructorCard({
         </div>
 
         <div className="relative z-10 mt-auto px-5 pb-5 text-center">
-          <h2 className="text-[1.65rem] font-black leading-tight text-[#3b1a57] sm:text-[1.8rem]">
+          <h2 className="text-[1.55rem] font-black leading-snug tracking-tight text-[#1f0d33] sm:text-[1.7rem]">
             {instructor.name}
           </h2>
-          <p className="mt-1 text-[15px] font-semibold text-[#7a4ea3]">{instructor.title}</p>
-          <div className="mt-4 flex items-center rounded-full border border-[#d2bff0] bg-white/90 px-2 py-2 text-[#6b3f90] shadow-[0_4px_14px_rgba(130,80,161,0.08)]">
+          <p className="mt-1 text-[14px] font-bold text-[#6a3d8f]">{instructor.title}</p>
+          <div className="mt-4 flex items-center rounded-full border border-[#d2bff0] bg-white px-2 py-2 text-[#5a2f7c] shadow-[0_4px_14px_rgba(130,80,161,0.08)]">
             <div className="flex flex-1 items-center justify-center gap-1.5 text-[12px] font-semibold">
               <Layers className="size-4 shrink-0" />
               <span>
