@@ -6,6 +6,14 @@ import { InstructorAvatar } from "@/components/instructor/instructor-avatar";
 import type { Course, Instructor } from "@/lib/types";
 import { cn, formatNumber } from "@/lib/utils";
 
+const CARD_THEME = "/brand/instructor-card-theme.jpg";
+
+const CARD_ART: Record<string, string> = {
+  "ins-ali-awsi": "/uploads/instructors/cards/ali-alawsi.png",
+  "ins-ibaa": "/uploads/instructors/cards/ibaa-mohammed.png",
+  "ins-ahmed-karim": "/uploads/instructors/cards/ahmed-karim.jpg",
+};
+
 function certifiedLabel(instructor: Instructor) {
   const text = `${instructor.name} ${instructor.title ?? ""}`;
   return /ة\s*$|مدرّبة|مدربة|أستاذة/.test(text) ? "مدربة معتمدة" : "مدرب معتمد";
@@ -26,6 +34,7 @@ export function InstructorCard({
 }) {
   const href = courses[0] ? `/courses/${courses[0].id}` : "/courses";
   const certified = certifiedLabel(instructor);
+  const art = CARD_ART[instructor.id];
 
   return (
     <Link
@@ -35,32 +44,46 @@ export function InstructorCard({
     >
       <article
         className={cn(
-          "relative isolate flex aspect-[3/4] flex-col overflow-hidden rounded-[32px]",
-          "border border-[#d4c4f0] bg-[#f3ebff]",
-          "shadow-[0_18px_40px_rgba(130,80,161,0.14)]",
-          "transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_22px_48px_rgba(130,80,161,0.22)]",
+          "relative isolate flex aspect-[3/4] flex-col overflow-hidden rounded-[28px]",
+          "shadow-[0_18px_40px_rgba(130,80,161,0.16)]",
+          "transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_22px_48px_rgba(130,80,161,0.24)]",
         )}
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(156,126,222,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(156,126,222,0.2) 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-            maskImage: "linear-gradient(120deg, black 0%, black 28%, transparent 58%)",
-          }}
-        />
         <Image
-          src="/brand/evia-icon.png"
+          src={art || CARD_THEME}
           alt=""
-          width={280}
-          height={320}
-          className="pointer-events-none absolute -right-10 top-[16%] w-[80%] opacity-[0.13]"
-          unoptimized
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 100vw, 33vw"
+          priority={Boolean(art)}
         />
 
-        <div dir="ltr" className="relative z-10 flex items-center justify-between px-5 pt-5">
+        {!art && instructor.avatarUrl ? (
+          <Image
+            src={instructor.avatarUrl}
+            alt=""
+            fill
+            className="object-contain object-[center_18%]"
+            sizes="(max-width: 640px) 100vw, 33vw"
+            style={{
+              maskImage: "linear-gradient(to bottom, transparent 0%, black 8%, black 62%, transparent 92%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, transparent 0%, black 8%, black 62%, transparent 92%)",
+            }}
+          />
+        ) : null}
+
+        {!art && !instructor.avatarUrl ? (
+          <div className="absolute inset-0 grid place-items-center pt-6">
+            <InstructorAvatar
+              name={instructor.name}
+              size={120}
+              className="size-[120px] bg-white text-primary"
+            />
+          </div>
+        ) : null}
+
+        <div dir="ltr" className="relative z-10 flex items-center justify-between px-6 pt-6">
           <EviaLogo size="sm" className="p-0" />
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6e3f8f] px-2.5 py-1 text-[12px] font-semibold text-white shadow-[0_6px_16px_rgba(110,63,143,0.28)]">
             <span>{certified}</span>
@@ -70,31 +93,7 @@ export function InstructorCard({
           </span>
         </div>
 
-        <div className="relative z-10 min-h-0 flex-1">
-          {instructor.avatarUrl ? (
-            <Image
-              src={instructor.avatarUrl}
-              alt={instructor.name}
-              fill
-              className="object-cover object-[center_12%]"
-              sizes="(max-width: 640px) 100vw, 33vw"
-              style={{
-                maskImage: "linear-gradient(to bottom, black 0%, black 78%, transparent 100%)",
-                WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 78%, transparent 100%)",
-              }}
-            />
-          ) : (
-            <div className="grid h-full place-items-center">
-              <InstructorAvatar
-                name={instructor.name}
-                size={120}
-                className="size-[120px] bg-white text-primary"
-              />
-            </div>
-          )}
-        </div>
-
-        <div className="relative z-10 px-5 pb-4 text-center">
+        <div className="relative z-10 mt-auto px-5 pb-5 text-center">
           <h2 className="text-[1.65rem] font-black leading-tight text-[#3b1a57] sm:text-[1.8rem]">
             {instructor.name}
           </h2>
