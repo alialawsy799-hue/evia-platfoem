@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 function initialsFromName(name: string) {
@@ -20,14 +19,13 @@ export function InstructorAvatar({
   className?: string;
 }) {
   if (src) {
-    const remote = src.startsWith("http://") || src.startsWith("https://");
     return (
-      <Image
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
         src={src}
         alt={name}
         width={size}
         height={size}
-        unoptimized={remote}
         className={cn("rounded-full object-cover", className)}
       />
     );

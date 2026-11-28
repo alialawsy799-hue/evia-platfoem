@@ -1,6 +1,7 @@
 import { readFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
+import { get } from "@vercel/blob";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -43,6 +44,22 @@ export async function GET(
       });
     } catch {
       /* try next */
+    }
+  }
+
+  if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
+    try {
+      const result = await get(`uploads/${relative}`, { access: "private", useCache: false });
+      if (result?.statusCode === 200 && result.stream) {
+        return new NextResponse(result.stream, {
+          headers: {
+            "Content-Type": result.blob.contentType || contentType,
+            "Cache-Control": "public, max-age=31536000, immutable",
+          },
+        });
+      }
+    } catch {
+      /* not in blob */
     }
   }
 

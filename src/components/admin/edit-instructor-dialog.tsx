@@ -35,7 +35,12 @@ export function EditInstructorDialog({ instructor }: { instructor: Instructor })
       setUploadKey((key) => key + 1);
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "تعذر تعديل المدرس");
+      const message = caught instanceof Error ? caught.message : "";
+      setError(
+        !message || /digest|Server Components/i.test(message)
+          ? "تعذر حفظ التعديلات أو رفع الصورة. أعد المحاولة."
+          : message,
+      );
     } finally {
       setBusy(false);
     }

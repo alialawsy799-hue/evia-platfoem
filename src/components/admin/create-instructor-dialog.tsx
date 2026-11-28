@@ -39,7 +39,12 @@ export function CreateInstructorDialog() {
       setOpen(false);
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "تعذر إضافة المدرس");
+      const message = caught instanceof Error ? caught.message : "";
+      setError(
+        !message || /digest|Server Components/i.test(message)
+          ? "تعذر حفظ المدرس أو رفع الصورة. أعد المحاولة."
+          : message,
+      );
     } finally {
       setBusy(false);
     }

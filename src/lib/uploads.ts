@@ -59,19 +59,25 @@ export async function saveUploadedImage(file: File, folder: string) {
 
   const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${sniffed}`;
   const contentType = sniffed === "jpg" ? "image/jpeg" : `image/${sniffed}`;
+  const pathname = `uploads/${folder}/${filename}`;
 
   if (blobConfigured()) {
-    const uploaded = await put(`uploads/${folder}/${filename}`, buffer, {
-      access: "public",
-      addRandomSuffix: true,
-      contentType,
-    });
-    return uploaded.url;
+    try {
+      await put(pathname, buffer, {
+        access: "private",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType,
+      });
+      return `/${pathname}`;
+    } catch {
+      throw new Error("تعذر رفع الصورة. أعد المحاولة بصورة JPG أو PNG.");
+    }
   }
 
   const root = path.join(process.cwd(), "public", "uploads");
   const dir = path.join(root, folder);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, filename), buffer);
-  return `/uploads/${folder}/${filename}`;
+  return `/${pathname}`;
 }
